@@ -68,6 +68,7 @@ export async function seedClaudeHome(spec: HomeSpec): Promise<SeededHome> {
 // ---- line builders mirroring real Claude Code line shapes ----
 
 export const aiTitle = (sessionId: string, title: string) => ({ type: "ai-title", aiTitle: title, sessionId });
+export const customTitle = (sessionId: string, title: string) => ({ type: "custom-title", customTitle: title, sessionId });
 export const agentName = (sessionId: string, name: string) => ({ type: "agent-name", agentName: name, sessionId });
 export const prLink = (sessionId: string, prNumber: number, repo: string, timestamp: string) => ({
   type: "pr-link",

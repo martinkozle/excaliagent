@@ -120,7 +120,7 @@ function withTranscriptExtras(
   name: string | undefined,
   waitingFor: string | undefined,
 ): Session {
-  const title = t?.aiTitle ?? t?.agentName;
+  const title = t?.customTitle ?? t?.aiTitle ?? t?.agentName;
   if (t?.gitBranch !== undefined) s.branch = t.gitBranch;
   if (title !== undefined) s.title = title;
   if (name !== undefined) s.name = name;

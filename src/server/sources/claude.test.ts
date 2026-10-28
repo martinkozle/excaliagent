@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Session } from "../../shared/types.ts";
 import { createClaudeSource, looksLikeClaude } from "./claude.ts";
 import {
-  ALICE, BOB, SLUG_A, type SeededHome, aiTitle, continuedIn, ms, registry, seedClaudeHome, sid, standardSpec, user,
+  ALICE, BOB, SLUG_A, type SeededHome, aiTitle, continuedIn, customTitle, ms, registry, seedClaudeHome, sid, standardSpec, user,
 } from "./__fixtures__/seed.ts";
 
 const HOUR = 3600_000;
@@ -63,6 +63,19 @@ describe("list", () => {
     expect(s.repo).toBe("other-lib");
     expect(s.cacheTtlMs).toBe(FIVE_MIN);
     expect(s.lastActivityAt).toBe(ms("2026-10-19T08:00:00.000Z"));
+  });
+
+  it("prefers the /rename title (custom-title) over later ai-titles", async () => {
+    home = await seedClaudeHome({
+      registry: [{ content: registry({ pid: 7, sessionId: sid(1), cwd: ALICE, status: "idle" }) }],
+      transcripts: [{
+        slug: SLUG_A,
+        sessionId: sid(1),
+        lines: [aiTitle(sid(1), "Old title"), customTitle(sid(1), "My rename"), aiTitle(sid(1), "Newer ai title")],
+      }],
+    });
+    const [s] = await createClaudeSource({ claudeDir: home.dir, isAlive: () => true, log: silent }).list();
+    expect(s!.title).toBe("My rename");
   });
 
   it("uses the transcript timestamp when it is newer than statusUpdatedAt", async () => {

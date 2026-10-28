@@ -80,6 +80,19 @@ describe("TranscriptScanner on the standard scenario", () => {
     expect(await new TranscriptScanner({ log: silent }).scan(alpha(9))).toBeUndefined();
   });
 
+  it("keeps the last custom-title (/rename)", async () => {
+    const { dir, cleanup } = await tempDir();
+    try {
+      const file = join(dir, "t.jsonl");
+      const line = (o: object) => JSON.stringify(o) + "\n";
+      await writeFile(file, line({ type: "custom-title", customTitle: "first" }) + line({ type: "custom-title", customTitle: "second" }));
+      const t = await new TranscriptScanner({ log: silent }).scan(file);
+      expect(t!.customTitle).toBe("second");
+    } finally {
+      await cleanup();
+    }
+  });
+
   it("never keeps message content", async () => {
     const t = await new TranscriptScanner({ log: silent }).scan(alpha(1));
     expect(JSON.stringify(t)).not.toContain("synthetic");

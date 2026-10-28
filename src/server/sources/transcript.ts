@@ -8,6 +8,8 @@ export const TTL_1H = 3600_000;
 export const TTL_5M = 300_000;
 
 export interface TranscriptInfo {
+  /** Set by /rename; beats aiTitle, as in Claude Code's own resume picker. */
+  customTitle?: string;
   aiTitle?: string;
   agentName?: string;
   prLinks: string[];
@@ -25,6 +27,8 @@ export interface TranscriptInfo {
 }
 
 interface Acc {
+  /** Set by /rename; beats aiTitle, as in Claude Code's own resume picker. */
+  customTitle?: string;
   aiTitle?: string;
   agentName?: string;
   prLinks: string[];
@@ -42,7 +46,7 @@ interface Acc {
 }
 
 // Cheap prefilter; the parsed top-level `type` is still checked.
-const INTERESTING = /"type":"(?:ai-title|agent-name|pr-link|continued-in|user|assistant|api-request)"/;
+const INTERESTING = /"type":"(?:custom-title|ai-title|agent-name|pr-link|continued-in|user|assistant|api-request)"/;
 
 const str = (v: unknown): string | undefined => (typeof v === "string" && v.length > 0 ? v : undefined);
 const tsOf = (v: unknown): number => {
@@ -57,6 +61,9 @@ function emptyAcc(): Acc {
 /** Folds one parsed line into the accumulator. Exported for tests and reuse. */
 export function applyLine(acc: Acc, o: Record<string, unknown>): void {
   switch (o.type) {
+    case "custom-title":
+      acc.customTitle = str(o.customTitle) ?? acc.customTitle;
+      return;
     case "ai-title":
       acc.aiTitle = str(o.aiTitle) ?? acc.aiTitle;
       return;
@@ -116,6 +123,7 @@ function snapshot(acc: Acc): TranscriptInfo {
     cacheTtlMs: ttl,
     cacheExpiresAt: ttl ? acc.lastAssistantAt + ttl : 0,
   };
+  if (acc.customTitle !== undefined) out.customTitle = acc.customTitle;
   if (acc.aiTitle !== undefined) out.aiTitle = acc.aiTitle;
   if (acc.agentName !== undefined) out.agentName = acc.agentName;
   if (acc.continuedIn !== undefined) out.continuedIn = acc.continuedIn;

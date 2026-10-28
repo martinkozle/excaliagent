@@ -95,6 +95,7 @@ truncation). Message content is never parsed or kept. Lines used:
 
 | `type` | Fields used | Notes |
 |---|---|---|
+| `custom-title` | `customTitle` | Written by `/rename`; last wins; beats `ai-title` (Claude's resume picker shows `customTitle ?? aiTitle`) |
 | `ai-title` | `aiTitle` | Repeats very often; last wins |
 | `agent-name` | `agentName` | Title fallback |
 | `pr-link` | `prUrl` (`prNumber`, `prRepository`) | Repeats; deduped; last is shown |
